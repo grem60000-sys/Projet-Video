@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projet vidéo digitalisation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday : une fiche de travail claire pour des étudiants de BTS
+   IDEA la table de montage : la page se lit comme une timeline et une feuille de tournage
+   PICTURE une timeline de montage à l'échelle des deux vidéos, tête de lecture en mouvement
+   COLOUR blanc, noir clap, bleu piste #2b5cff, rouge REC #e5322d (vicieux), vert #12a150 (vertueux)
+   TYPE Archivo élargi 800 pour les titres + Inter pour le texte
+   LAYOUT bandeau noir titre puis timeline pleine largeur ; sections en deux colonnes, empilées sous 600px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#141414,#f1f1f2);--muted:light-dark(#585c63,#a7abb2);--line:light-dark(#e2e3e6,#2b2d32);--panel:light-dark(#f4f4f6,#1b1d21);--slate:#141414;--blue:#2b5cff;--red:#e5322d;--green:#12a150;--soft-red:light-dark(#fdecea,#3a1716);--soft-green:light-dark(#e6f6ec,#10301d);--soft-blue:light-dark(#ebf0ff,#18213f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Inter Display",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,"Inter Display",Inter,sans-serif;font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5.2vw,52px)}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:10px}
+h3{font-size:19px;margin-bottom:8px}
+p{margin:0 0 12px}
+a{color:var(--blue)}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lead{font-size:17px;color:var(--muted);max-width:68ch}
+.stripes{height:22px;background:repeating-linear-gradient(-45deg,#141414 0 22px,#f4f4f4 22px 44px)}
+.hero{background:var(--slate);color:#f4f4f4}
+.hero .lead{color:#c9cbd0}
+.hero .tag{display:inline-block;font-size:14px;font-weight:600;color:#141414;background:#f4f4f4;border-radius:6px;padding:3px 10px;margin-bottom:16px}
+.editor{margin-top:28px;background:#1f2125;border:1px solid #33363c;border-radius:12px;padding:14px 14px 16px}
+.edhead{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#a7abb2;margin-bottom:10px;gap:10px;flex-wrap:wrap}
+.rec{display:inline-flex;align-items:center;gap:6px;color:#f4f4f4;font-weight:600}
+.rec i{width:10px;height:10px;border-radius:50%;background:var(--red)}
+.tl{position:relative;display:grid;grid-template-columns:118px minmax(0,1fr);row-gap:8px}
+.ruler{position:relative;height:22px;border-bottom:1px solid #3a3d44}
+.ruler span{position:absolute;bottom:3px;font-size:12px;color:#8d929b;transform:translateX(-50%);white-space:nowrap}
+.ruler span:first-child{transform:none}
+.ruler span:last-child{transform:translateX(-100%)}
+.trk{font-size:13px;color:#c9cbd0;align-self:center;padding-right:10px;line-height:1.25}
+.lane{position:relative;height:46px;background:#17191c;border-radius:6px}
+.clip{position:absolute;top:4px;bottom:4px;border-radius:5px;padding:4px 7px;font-size:13px;font-weight:600;color:#fff;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.25;border:1px solid rgba(255,255,255,.18)}
+.clip small{display:block;font-weight:400;opacity:.8;font-size:12px}
+.wave{position:absolute;inset:6px 4px;display:flex;align-items:center;gap:2px}
+.wave b{flex:1;background:#7f95ff;border-radius:1px;opacity:.75}
+.heads{position:absolute;top:0;bottom:0;left:118px;right:0;pointer-events:none}
+.sh{display:none}
+.head{position:absolute;top:0;bottom:0;width:2px;background:var(--red);left:0;pointer-events:none;animation:play 14s linear infinite}
+.head::before{content:"";position:absolute;top:-2px;left:-5px;border:6px solid transparent;border-top:8px solid var(--red)}
+@keyframes play{from{left:0}to{left:100%}}
+@media(prefers-reduced-motion:reduce){.head{animation:none;left:38%}html{scroll-behavior:auto}}
+nav.toc{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .scroll{display:flex;gap:4px;max-width:1180px;margin:0 auto;padding:8px max(5vw,16px);overflow-x:auto}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;font-weight:500;padding:8px 12px;border-radius:8px}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:22px}
+.card{border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--bg)}
+.card.tint{background:var(--panel);border-color:transparent}
+.vcard dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 16px;margin:12px 0 0}
+.vcard dt{color:var(--muted);font-size:14px}
+.vcard dd{margin:0}
+.vnum{display:inline-block;font:800 14px/1 Archivo,Inter,sans-serif;font-stretch:112%;color:#fff;background:var(--blue);border-radius:6px;padding:6px 9px;margin-bottom:12px}
+.msg{font-weight:600}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.steps li:first-child{border-top:0}
+.when{font:800 22px/1.1 Archivo,Inter,sans-serif;font-stretch:112%;white-space:nowrap}
+.when small{display:block;font:500 13px Inter,sans-serif;color:var(--muted);margin-top:4px;white-space:normal}
+.ex{color:var(--muted);font-size:15px;margin:4px 0 0}
+ul.dots{margin:0;padding-left:20px}
+ul.dots li{margin-bottom:8px}
+.warn{background:var(--soft-red);border-radius:12px;padding:16px 18px;margin-top:18px}
+.seg{display:inline-flex;background:var(--panel);border-radius:10px;padding:4px;gap:4px;margin:6px 0 18px;flex-wrap:wrap}
+.seg button{font:600 15px Inter,sans-serif;border:0;border-radius:8px;padding:10px 16px;min-height:44px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true][data-v=a]{background:var(--red);color:#fff}
+.seg button[aria-pressed=true][data-v=b]{background:var(--green);color:#fff}
+.seg button:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ver{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start}
+.ver[hidden]{display:none}
+.ver svg{width:100%;height:auto;display:block}
+.ver ol{margin:0;padding-left:22px}
+.ver ol li{margin-bottom:10px}
+.vlabel{font-weight:700;margin-bottom:8px}
+.twist{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;align-items:center;margin-top:26px}
+.twist svg{width:100%;height:auto;display:block}
+.procs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;margin-top:16px}
+.procs .card h3{font-size:17px}
+.note{font-size:15px;color:var(--muted)}
+.ads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:20px}
+.ad{display:flex;flex-direction:column}
+.ad .meta{font-size:14px;color:var(--muted);margin-bottom:8px}
+.ad .use{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:15px}
+.ad .use b{display:block;color:var(--blue);font-size:14px;margin-bottom:2px}
+.method{counter-reset:m;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 28px}
+.method li{counter-increment:m;position:relative;padding:12px 0 12px 44px;border-top:1px solid var(--line)}
+.method li::before{content:counter(m);position:absolute;left:0;top:12px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 14px/30px Inter,sans-serif;text-align:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+.sb input{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px}
+.sb input:focus{outline:2px solid var(--blue);border-color:transparent}
+.sb td.n{font-weight:700;white-space:nowrap;padding-top:18px}
+.sb td.dur{width:92px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.btn{font:600 15px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.x{min-height:40px;padding:6px 10px;font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.chips button{font:500 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools td:first-child{font-weight:600;white-space:nowrap}
+.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;margin:0 4px 4px 0;background:var(--soft-blue);color:light-dark(#1d3fb8,#a9bbff);white-space:nowrap}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.rules .card p{margin:0}
+.check{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:28px;align-items:start}
+.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.check input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--green);flex:none}
+.meter{position:sticky;top:80px}
+.meter .big{font:800 52px/1 Archivo,Inter,sans-serif;font-stretch:112%}
+.meter .track{height:12px;background:var(--panel);border-radius:6px;overflow:hidden;margin:12px 0 8px}
+.meter .fill{height:100%;background:var(--green);width:0;transition:width .3s}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+footer ul{margin:6px 0 0;padding-left:18px}
+.print-only{display:none}
+.print-rows{display:none}
+@media screen and (max-width:900px){.ads{grid-template-columns:minmax(0,1fr)}.check{grid-template-columns:minmax(0,1fr)}.meter{position:static}}
+@media screen and (max-width:720px){.ver,.twist{grid-template-columns:minmax(0,1fr)}}
+@media screen and (max-width:600px){.grid2,.rules{grid-template-columns:minmax(0,1fr)}.tl{grid-template-columns:70px minmax(0,1fr)}.heads{left:70px}.lg{display:none}.sh{display:inline}.trk{font-size:12px}.clip{font-size:12px;padding:4px 5px}.clip small{display:none}.steps li{grid-template-columns:72px minmax(0,1fr)}.when{font-size:18px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0}.stack td::before{content:attr(data-l);color:var(--muted);flex:none}.sb td.dur{width:auto}.sb td.n{padding-top:4px}}
+@page{size:A4;margin:14mm 13mm}
+@media print{
+:root{color-scheme:light}
+body{font-size:11pt;background:#fff;color:#141414}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+nav.toc,.seg,.chips,.bar,.no-print,.head{display:none!important}
+.print-only{display:block}
+.print-rows{display:table-row-group}
+.print-rows td{height:34px}
+.hero{background:#fff;color:#141414}
+.hero .lead{color:#444}
+.hero .tag{background:#141414;color:#fff}
+.band{padding:14px 0}
+.ver[hidden]{display:grid!important}
+.ver{margin-bottom:18px}
+.card,.ad,.ver,.twist,.steps li,.method li,.rules .card,tr{break-inside:avoid}
+h2{break-after:avoid;margin-top:6px}
+section{break-before:auto}
+main section,header.hero,footer{background:#fff!important}
+#vitrine,#concurrence,#inspirer,#outils{break-before:page}
+#bref>.wrap>.note{display:none}
+.storybox{break-inside:avoid}
+#bref .lead{margin-bottom:0}
+.vcard dl{gap:3px 12px;margin-top:6px}
+.vnum{margin-bottom:6px}
+.hero .lead{font-size:10.5pt}
+h1{font-size:26pt!important}
+.print-rows td{height:28px}
+h3{break-after:avoid}
+footer{display:none}
+.procs{gap:10px}
+.ver svg{max-height:230px}
+.wrap{max-width:none}
+.lead{font-size:11pt}
+h1{font-size:30pt}
+h2{font-size:19pt}
+.grid2{gap:14px;margin-top:12px}
+.ads{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ver{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.twist{grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);margin-top:8px}
+.card{padding:12px 14px}
+.tools td:first-child{white-space:normal}
+table{font-size:9.5pt}
+th,td{padding:6px 8px}
+.editor{margin-top:16px}
+.steps li{padding:8px 0}
+.rules{gap:10px}
+.check label{padding:6px 0}
+.sb input{border:0;padding:0;min-height:0}
+.check{grid-template-columns:minmax(0,1fr)}
+.meter{display:none}
+a{color:#1d3fb8;text-decoration:none}
+footer{font-size:9pt}
+}
+</style>
+</head>
+<body>
+<div class="stripes"></div>
+<header class="hero band">
+  <div class="wrap">
+    <span class="tag">BTS MCO · BTS NDRC · Fiche consigne</span>
+    <h1>Projet vidéo : la digitalisation en deux formats</h1>
+    <p class="lead" style="margin-top:14px">Deux vidéos courtes pour les réseaux sociaux. La première met en valeur la vitrine digitale créée par un camarade. La seconde oppose, avec humour, deux façons de traiter la concurrence. C'est la qualité qui est évaluée, pas la durée.</p>
+    <div class="editor" role="img" aria-label="Timeline de montage des deux vidéos, à l'échelle">
+      <div class="edhead"><span class="rec"><i></i>Timeline de montage</span><span>Échelle : 0 à 2 min</span></div>
+      <div class="tl" id="tl"></div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll">
+  <a href="#bref">Le projet</a><a href="#vitrine">Vidéo 1</a><a href="#concurrence">Vidéo 2</a><a href="#inspirer">S'inspirer</a><a href="#methode">Méthode</a><a href="#outils">Outils</a><a href="#regles">Règles</a><a href="#check">Check-list</a>
+</div></nav>
+
+<main>
+<section class="band" id="bref"><div class="wrap">
+  <h2>Deux vidéos, deux messages en une phrase</h2>
+  <p class="lead">Avant de filmer quoi que ce soit, chaque équipe doit pouvoir dire le message de sa vidéo en une seule phrase.</p>
+  <div class="grid2">
+    <article class="card vcard"><span class="vnum">Vidéo 1</span><h3>Valoriser la vitrine</h3>
+      <dl><dt>Objectif</dt><dd>Donner envie de découvrir la vitrine digitale créée par votre camarade</dd><dt>Ton</dt><dd>Valorisant, dynamique, professionnel</dd><dt>Durée</dt><dd>45 à 90 secondes</dd><dt>Format</dt><dd>Vertical 9:16 (Reels, TikTok, Shorts)</dd><dt>Message</dt><dd class="msg">« Cette vitrine vous simplifie la vie. »</dd></dl></article>
+    <article class="card vcard"><span class="vnum">Vidéo 2</span><h3>La concurrence, en deux versions</h3>
+      <dl><dt>Objectif</dt><dd>Montrer deux réactions opposées face à un concurrent</dd><dt>Ton</dt><dd>Satirique : on exagère pour faire passer le message</dd><dt>Durée</dt><dd>2 versions de 45 à 60 secondes, ou 1 vidéo de 2 minutes</dd><dt>Format</dt><dd>Vertical 9:16 ou horizontal 16:9, choisi avant de tourner</dd><dt>Message</dt><dd class="msg">« Dénigrer fait fuir les clients, coopérer les attire. »</dd></dl></article>
+  </div>
+  <p class="note" style="margin-top:16px">Compétences mobilisées : communication commerciale digitale (BTS MCO, Bloc 2) et relation client à distance et digitalisation (BTS NDRC, Bloc 3). Taille des équipes et date de rendu fixées par votre formateur.</p>
+</div></section>
+
+<section class="band" id="vitrine" style="background:var(--panel)"><div class="wrap">
+  <h2>Vidéo 1 : on raconte ce que la vitrine change pour le client</h2>
+  <p class="lead">On ne présente pas un site page par page. Le spectateur doit comprendre en 3 secondes pourquoi il continuerait à regarder.</p>
+  <div class="grid2">
+    <div class="card"><h3>La structure en 5 temps</h3><ol class="steps" id="steps"></ol></div>
+    <div>
+      <div class="card"><h3>Les plans à tourner</h3><ul class="dots">
+        <li>L'enregistrement d'écran de la vitrine, fait lentement, sans clics inutiles.</li>
+        <li>Un plan « mains et smartphone » : quelqu'un consulte la vitrine dans une vraie situation (bus, café, magasin).</li>
+        <li>Une courte interview du camarade créateur : « Pourquoi ce choix ? » en 2 ou 3 phrases.</li>
+        <li>Des plans de coupe de 2 à 3 secondes (produit, point de vente, sourire) pour rythmer.</li></ul></div>
+      <div class="warn"><h3>Les pièges à éviter</h3><ul class="dots">
+        <li>Lister toutes les pages du site.</li>
+        <li>Filmer l'écran d'ordinateur avec un téléphone : reflets et image qui scintille.</li>
+        <li>Oublier les sous-titres alors que beaucoup de vidéos sont regardées sans le son.</li></ul></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="concurrence"><div class="wrap">
+  <h2>Vidéo 2 : la même histoire racontée deux fois</h2>
+  <p class="lead">Un commerçant voit un concurrent s'installer près de chez lui. Version A, il réagit par la peur. Version B, par la coopération. Même décor, mêmes acteurs, même début : la comparaison saute aux yeux. Chaque étape du cercle devient une scène de 8 à 15 secondes.</p>
+  <div class="seg" role="group" aria-label="Choisir la version"><button type="button" id="btnA" data-v="a" aria-pressed="true">Version A · cercle vicieux</button><button type="button" id="btnB" data-v="b" aria-pressed="false">Version B · cercle vertueux</button></div>
+  <div class="ver" id="verA"><div id="cycA"></div><div><p class="vlabel" style="color:var(--red)">Version A : la peur du concurrent</p><ol>
+    <li>Le commerçant découvre le concurrent et panique : musique de film d'horreur, zoom brutal sur son visage.</li>
+    <li>Il l'espionne caché derrière un journal, poste de faux avis négatifs, publie une story moqueuse.</li>
+    <li>Les clients découvrent le stratagème : commentaires choqués, captures d'écran partagées.</li>
+    <li>Sa boutique se vide, celle du concurrent se remplit. Il a encore plus peur : retour à l'étape 1.</li></ol></div></div>
+  <div class="ver" id="verB" hidden><div id="cycB"></div><div><p class="vlabel" style="color:var(--green)">Version B : la concurrence saine</p><ol>
+    <li>Le commerçant découvre le concurrent, hésite, puis va le saluer.</li>
+    <li>Ils montent une opération commune : jeu-concours croisé, événement de quartier, chacun partage la publication de l'autre.</li>
+    <li>Les clients ont plus de choix et plus d'animation : la rue devient une destination.</li>
+    <li>Les avis positifs arrivent pour les deux : la coopération continue.</li></ol></div></div>
+
+  <div class="twist card tint">
+    <svg viewBox="0 0 300 170" role="img" aria-label="Un personnage fuit devant un autre qui lui tend un café">
+      <rect x="0" y="140" width="300" height="30" fill="var(--line)"/>
+      <g><circle cx="82" cy="58" r="16" fill="var(--ink)"/><path d="M80 76 L92 112 L74 140 M92 112 L110 138 M84 88 L62 98 M84 88 L104 72" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M118 52 l16 -4 M120 68 l18 0 M118 84 l16 4" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/></g>
+      <g><circle cx="214" cy="58" r="16" fill="var(--green)"/><path d="M214 76 L218 112 L206 140 M218 112 L232 140 M214 88 L188 92" stroke="var(--green)" stroke-width="7" stroke-linecap="round" fill="none"/><rect x="170" y="82" width="16" height="18" rx="3" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/><path d="M174 76 q2 -6 0 -10 M180 76 q2 -6 0 -10" stroke="var(--muted)" stroke-width="2" fill="none"/><path d="M206 52 q8 6 16 0" stroke="var(--bg)" stroke-width="2.5" fill="none"/></g>
+    </svg>
+    <div><h3>L'idée du retournement, façon « loup Intermarché »</h3><p>Ouvrez la version B sur une scène de peur : le commerçant fuit devant le concurrent qui court vers lui l'air menaçant… et qui lui tend en fait un café et une proposition de partenariat. Le spectateur croit voir un méchant, il découvre un allié. C'est le ressort de la publicité du loup mal-aimé : celui qui fait peur se révèle bienveillant.</p></div>
+  </div>
+
+  <h3 style="margin-top:30px">Les procédés satiriques qui marchent</h3>
+  <div class="procs">
+    <div class="card"><h3>L'exagération</h3><p class="note">Le dénigrement poussé jusqu'au ridicule : déguisement d'espion, plan de bataille au tableau.</p></div>
+    <div class="card"><h3>La voix off décalée</h3><p class="note">Ton de documentaire animalier : « Observez le commerçant inquiet dans son habitat… »</p></div>
+    <div class="card"><h3>Le compteur à l'écran</h3><p class="note">Abonnés ou étoiles qui chutent en version A et montent en version B.</p></div>
+    <div class="card"><h3>Le split screen final</h3><p class="note">Les deux fins côte à côte, avec un carton « Même rue, deux histoires ».</p></div>
+  </div>
+  <p class="warn" style="margin-top:18px"><b>Important :</b> les commerces sont fictifs, avec des noms inventés. On ne vise jamais une vraie enseigne dans la version A.</p>
+</div></section>
+
+<section class="band" id="inspirer" style="background:var(--panel)"><div class="wrap">
+  <h2>S'inspirer : trois publicités à décortiquer</h2>
+  <p class="lead">Regardez-les avant d'écrire votre scénario et demandez-vous quel procédé vous pouvez réutiliser.</p>
+  <div class="ads">
+    <article class="card ad"><div class="meta">Intermarché · Noël 2025</div><h3><a href="https://www.parismatch.be/lifestyle/tendances-et-loisirs/2026/01/09/face-au-succes-de-son-spot-publicitaire-intermarche-decide-de-transformer-le-loup-en-mascotte-officielle-HA45LF3T7BA5PBQ2ELOBZAXWOE/">Le loup mal-aimé</a></h3><p>Un loup rejeté parce qu'il fait peur finit par trouver sa place. Le film a dépassé le milliard de vues.</p><p class="use"><b>À réutiliser</b>Le retournement : celui qu'on fuit est bienveillant. L'émotion avant le produit.</p></article>
+    <article class="card ad"><div class="meta">Mercedes-Benz · mars 2016</div><h3><a href="https://www.caradisiac.com/mercedes-se-moque-gentiment-du-centenaire-bmw-107189.htm">Bon anniversaire, BMW</a></h3><p>Pour les 100 ans de son rival : « Merci pour 100 ans de concurrence. Les 30 années précédentes étaient un peu ennuyeuses. »</p><p class="use"><b>À réutiliser</b>L'humour respectueux : on taquine sans dénigrer, les deux marques en sortent grandies.</p></article>
+    <article class="card ad"><div class="meta">Burger King France · novembre 2020</div><h3><a href="https://lareclame.fr/buzzman-burgerking-commandezmcdo-240606">« Commandez chez McDo »</a></h3><p>Pendant le confinement, l'enseigne invite à commander chez ses concurrents pour soutenir toute la restauration.</p><p class="use"><b>À réutiliser</b>Le contre-pied : soutenir un concurrent surprend et renforce l'image de marque.</p></article>
+  </div>
+</div></section>
+
+<section class="band" id="methode"><div class="wrap">
+  <h2>Méthode : pas de tournage sans storyboard</h2>
+  <ol class="method">
+    <li><b>Le brief.</b> Cible, plateforme, message unique en une phrase.</li>
+    <li><b>Le storyboard.</b> Une ligne par plan : durée, image, son, texte à l'écran.</li>
+    <li><b>La préparation.</b> Repérage du lieu, accessoires, autorisations de droit à l'image signées.</li>
+    <li><b>Le tournage.</b> Orientation choisie d'avance, lumière face au sujet, téléphone stable, micro proche de la voix, 3 prises par plan.</li>
+    <li><b>Le montage.</b> Accroche dans les 3 premières secondes, plans de 2 à 4 secondes, musique libre de droits, sous-titres, appel à l'action.</li>
+    <li><b>Le test.</b> Montrez la vidéo à 3 personnes extérieures. Si elles ne redisent pas le message, retravaillez.</li>
+    <li><b>L'export.</b> MP4, 1080p, au format de la plateforme visée.</li>
+  </ol>
+  <div class="storybox"><h3 style="margin-top:30px">Votre storyboard</h3>
+  <p class="note no-print">Remplissez directement les cases : le brouillon reste enregistré dans ce navigateur. La première ligne est un exemple.</p>
+  <p class="note print-only">Une ligne par plan. La première ligne est un exemple.</p>
+  <div class="scroll"><table class="sb stack"><thead><tr><th>Plan</th><th>Durée</th><th>Image</th><th>Son</th><th>Texte à l'écran</th><th class="no-print"></th></tr></thead><tbody id="sbBody"></tbody></table></div>
+  <div class="bar"><button type="button" class="btn pri" id="addRow">Ajouter un plan</button><button type="button" class="btn" id="copySb">Copier le storyboard</button><button type="button" class="btn" id="resetSb">Repartir de zéro</button><span class="note" id="sbMsg" role="status"></span></div></div>
+</div></section>
+
+<section class="band" id="outils" style="background:var(--panel)"><div class="wrap">
+  <h2>Outils gratuits pour un montage propre</h2>
+  <p class="lead">Tous ces outils ont une version gratuite. Sur Chromebook, privilégiez ceux qui tournent dans le navigateur.</p>
+  <div class="chips" role="group" aria-label="Filtrer par support"><button type="button" data-f="all" aria-pressed="true">Tous</button><button type="button" data-f="nav" aria-pressed="false">Navigateur et Chromebook</button><button type="button" data-f="mob" aria-pressed="false">Téléphone</button><button type="button" data-f="pc" aria-pressed="false">Ordinateur</button></div>
+  <div class="scroll card" style="padding:6px 14px"><table class="tools stack"><thead><tr><th>Outil</th><th>Pour quoi faire</th><th>Support</th><th>À savoir</th></tr></thead><tbody id="toolBody"></tbody></table></div>
+</div></section>
+
+<section class="band" id="regles"><div class="wrap">
+  <h2>Règles à respecter : drôle, jamais blessant ni illégal</h2>
+  <div class="rules" id="rules"></div>
+</div></section>
+
+<section class="band" id="check" style="background:var(--panel)"><div class="wrap">
+  <h2>Check-list avant de rendre</h2>
+  <div class="check"><div id="checkList"></div>
+    <div class="card meter"><div class="note">Points validés</div><div class="big" id="cnt">0 / 10</div><div class="track"><div class="fill" id="fill"></div></div><p class="note" id="cntMsg">Cochez au fur et à mesure.</p></div></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+  <b>Sources des exemples</b>
+  <ul>
+    <li><a href="https://www.parismatch.be/lifestyle/tendances-et-loisirs/2026/01/09/face-au-succes-de-son-spot-publicitaire-intermarche-decide-de-transformer-le-loup-en-mascotte-officielle-HA45LF3T7BA5PBQ2ELOBZAXWOE/">Paris Match : le loup d'Intermarché devient mascotte</a></li>
+    <li><a href="https://www.caradisiac.com/mercedes-se-moque-gentiment-du-centenaire-bmw-107189.htm">Caradisiac : Mercedes se moque gentiment du centenaire BMW</a></li>
+    <li><a href="https://lareclame.fr/buzzman-burgerking-commandezmcdo-240606">La Réclame : Burger King invite à commander chez McDonald's</a></li>
+    <li><a href="https://clipchamp.com/fr/video-editor-chromebook/">Clipchamp sur Chromebook</a> · <a href="https://www.capcut.com/fr-fr/">CapCut</a></li>
+  </ul>
+</div></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const store = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const T = 120, pct = s => (s / T * 100) + '%';
+const v1 = [[0,3,'1','','1 · Accroche'],[3,10,'2','','2 · Problème'],[10,40,'3 · Solution','la vitrine en action'],[40,60,'4 · Preuve','créateur, client'],[60,65,'5','','5 · Appel à l\'action']];
+const v2 = [[0,55,'Version A · cercle vicieux','peur, coups bas, bad buzz',' var(--red)','A · vicieux'],[55,110,'Version B · cercle vertueux','respect, coopération',' var(--green)','B · vertueux'],[110,120,'Fin','split screen',' #6b5cff','']];
+const blues = ['#1f47d6','#2b5cff','#3d6bff','#5a82ff','#1f47d6'];
+const clip = (a,b,t,s,c,title,sh) => `<div class="clip" title="${esc(title||t)}" style="left:${pct(a)};width:calc(${pct(b-a)} - 3px);background:${c}"><span class="lg">${esc(t)}</span><span class="sh">${esc(sh||t)}</span><small>${esc(s)}</small></div>`;
+const ticks = [0,30,60,90,120].map(s => `<span style="left:${pct(s)}">${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</span>`).join('');
+let wave = ''; let seed = 7; for (let i = 0; i < 90; i++) { seed = seed * 16807 % 2147483647; wave += `<b style="height:${25 + (seed % 70)}%"></b>`; }
+$('tl').innerHTML = `<div></div><div class="ruler">${ticks}</div>
+<div class="trk">V1 · Vitrine</div><div class="lane">${v1.map((c,i) => clip(c[0],c[1],c[2],c[3],blues[i],c[4]||c[2]+' '+c[3])).join('')}</div>
+<div class="trk">V2 · Concurrence</div><div class="lane">${v2.map(c => clip(c[0],c[1],c[2],c[3],c[4],'',c[5])).join('')}</div>
+<div class="trk">Musique libre</div><div class="lane"><div class="wave">${wave}</div></div>
+<div class="heads"><div class="head"></div></div>`;
+
+const steps = [['0–3 s','L\'accroche','Une question ou une situation qui parle à la cible.','« Encore 20 minutes de queue pour un simple renseignement ? »'],['3–10 s','Le problème','La gêne du client sans la vitrine.','Un client perdu, qui téléphone, qui attend.'],['10–40 s','La solution','La vitrine en action, 3 fonctionnalités au maximum.','Enregistrement d\'écran : recherche, fiche produit, prise de contact.'],['40–60 s','La preuve','Ce qui rend la vitrine crédible.','Le créateur explique un choix, un « client » témoigne.'],['5 dernières s','L\'appel à l\'action','Ce que le spectateur doit faire.','Lien, QR code, « Découvrez-la ici ».']];
+$('steps').innerHTML = steps.map(s => `<li><div class="when">${s[0].includes('dernières') ? 'Fin<small>5 dernières s</small>' : s[0]}</div><div><b>${s[1]}</b><br>${s[2]}<p class="ex">${s[3]}</p></div></li>`).join('');
+
+const cycle = (nodes, col, soft, center, loop, mk) => {
+  const P = [[20,40],[240,40],[240,180],[20,180]];
+  const box = (n,i) => `<g><rect x="${P[i][0]}" y="${P[i][1]}" width="180" height="84" rx="10" fill="${soft}" stroke="${col}" stroke-width="1.5"/><text x="${P[i][0]+90}" y="${P[i][1]+30}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">${n[0]}</text><text x="${P[i][0]+90}" y="${P[i][1]+52}" text-anchor="middle" font-size="13.5" fill="var(--ink)">${n[1]}</text><text x="${P[i][0]+90}" y="${P[i][1]+70}" text-anchor="middle" font-size="13.5" fill="var(--ink)">${n[2]}</text></g>`;
+  return `<svg viewBox="0 0 440 300" role="img" aria-label="${center}"><defs><marker id="${mk}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${col}"/></marker></defs>
+  <g fill="none" stroke="${col}" stroke-width="2"><path d="M202 82H237" marker-end="url(#${mk})"/><path d="M330 126V177" marker-end="url(#${mk})"/><path d="M238 222H203" marker-end="url(#${mk})"/><path d="M110 178V127" marker-end="url(#${mk})"/></g>
+  ${nodes.map(box).join('')}<text x="220" y="150" text-anchor="middle" font-size="15" font-weight="800" fill="${col}" style="font-family:Archivo,Inter,sans-serif;font-stretch:112%">${center}</text><text x="220" y="292" text-anchor="middle" font-size="13" fill="var(--muted)">${loop}</text></svg>`;
+};
+$('cycA').innerHTML = cycle([['1. Peur','du concurrent :','on le surveille'],['2. Coups bas','faux avis, moqueries,','dénigrement'],['3. Bad buzz','les clients le voient','et le partagent'],['4. Clients perdus','image de marque','abîmée']], 'var(--red)', 'var(--soft-red)', 'Cercle vicieux', 'et la peur grandit : retour à l\'étape 1', 'mA');
+$('cycB').innerHTML = cycle([['1. Respect','on salue','le concurrent'],['2. Coopération','événement commun,','partages croisés'],['3. Valeur créée','plus de choix,','plus d\'animation'],['4. Confiance','bouche-à-oreille','positif']], 'var(--green)', 'var(--soft-green)', 'Cercle vertueux', 'plus de clients pour tous : la coopération continue', 'mB');
+const setV = v => { $('verA').hidden = v !== 'a'; $('verB').hidden = v !== 'b'; $('btnA').setAttribute('aria-pressed', v === 'a'); $('btnB').setAttribute('aria-pressed', v === 'b'); };
+$('btnA').addEventListener('click', () => setV('a'));
+$('btnB').addEventListener('click', () => setV('b'));
+
+const sample = [{d:'3 s',i:'Gros plan sur un client agacé dans une file',s:'Soupir + début de musique',t:'« Encore la queue ? »'},{d:'',i:'',s:'',t:''},{d:'',i:'',s:'',t:''}];
+let rows = store.get('pv-sb', sample);
+const renderSb = () => {
+  $('sbBody').innerHTML = rows.map((r,k) => `<tr><td class="n" data-l="Plan">${k+1}</td><td class="dur" data-l="Durée"><input id="sb-${k}-d" data-k="${k}" data-f="d" value="${esc(r.d)}" placeholder="3 s" aria-label="Durée du plan ${k+1}"></td><td data-l="Image"><input id="sb-${k}-i" data-k="${k}" data-f="i" value="${esc(r.i)}" aria-label="Image du plan ${k+1}"></td><td data-l="Son"><input id="sb-${k}-s" data-k="${k}" data-f="s" value="${esc(r.s)}" aria-label="Son du plan ${k+1}"></td><td data-l="Texte"><input id="sb-${k}-t" data-k="${k}" data-f="t" value="${esc(r.t)}" aria-label="Texte à l'écran du plan ${k+1}"></td><td class="no-print" data-l=""><button type="button" class="btn x" data-del="${k}" aria-label="Supprimer le plan ${k+1}">Supprimer</button></td></tr>`).join('');
+};
+renderSb();
+{const tb=document.createElement('tbody');tb.className='print-rows';tb.innerHTML=Array.from({length:6},()=>'<tr><td class="n">&nbsp;</td><td></td><td></td><td></td><td></td></tr>').join('');$('sbBody').after(tb);}
+$('sbBody').addEventListener('input', e => { const el = e.target; if (el.dataset.k === undefined) return; rows[+el.dataset.k][el.dataset.f] = el.value; store.set('pv-sb', rows); });
+$('sbBody').addEventListener('click', e => { const k = e.target.dataset.del; if (k === undefined) return; rows.splice(+k, 1); if (!rows.length) rows.push({d:'',i:'',s:'',t:''}); store.set('pv-sb', rows); renderSb(); });
+$('addRow').addEventListener('click', () => { rows.push({d:'',i:'',s:'',t:''}); store.set('pv-sb', rows); renderSb(); const last = document.getElementById('sb-' + (rows.length-1) + '-d'); if (last) last.focus(); });
+$('resetSb').addEventListener('click', () => { rows = [{d:'',i:'',s:'',t:''},{d:'',i:'',s:'',t:''},{d:'',i:'',s:'',t:''}]; store.set('pv-sb', rows); renderSb(); $('sbMsg').textContent = 'Storyboard vidé.'; });
+$('copySb').addEventListener('click', async () => { const txt = rows.map((r,k) => `Plan ${k+1} | ${r.d} | Image : ${r.i} | Son : ${r.s} | Texte : ${r.t}`).join('\n'); try { await navigator.clipboard.writeText(txt); $('sbMsg').textContent = 'Copié : collez-le dans votre document.'; } catch (e) { $('sbMsg').textContent = 'Copie impossible ici : sélectionnez le tableau à la main.'; } });
+
+const tools = [
+ ['CapCut','Montage rapide, sous-titres automatiques',['nav','mob','pc'],'Certaines fonctions sont réservées à l\'offre payante ; supprimez le clip de fin ajouté par les modèles.'],
+ ['Clipchamp','Montage simple, sous-titres, enregistrement d\'écran',['nav'],'Export gratuit en 1080p sans filigrane avec un compte Microsoft ; fonctionne sur Chromebook.'],
+ ['Canva','Vidéos animées, titres, cartons, miniatures',['nav','mob'],'Gratuit ; offre Éducation pour les établissements.'],
+ ['VN Video Editor','Montage complet sur téléphone',['mob'],'Gratuit et sans filigrane.'],
+ ['DaVinci Resolve','Montage avancé, étalonnage des couleurs',['pc'],'Version gratuite très complète, mais plus exigeante.'],
+ ['Shotcut','Montage classique sur ordinateur',['pc'],'Logiciel libre (Windows, Mac, Linux).'],
+ ['Audacity','Enregistrer et nettoyer une voix off',['pc'],'Logiciel libre.'],
+ ['Bibliothèque audio YouTube, Pixabay Music','Musiques et bruitages',['nav'],'Libres de droits ; vérifiez si l\'auteur doit être cité.'],
+ ['Pexels, Pixabay, Unsplash','Photos et vidéos d\'illustration',['nav'],'Libres de droits.'],
+ ['Enregistreur d\'écran intégré','Filmer la vitrine en action',['mob','pc','nav'],'Sur téléphone ou Chromebook : bien plus net que filmer l\'écran avec un autre appareil.']];
+const lab = {nav:'Navigateur',mob:'Téléphone',pc:'Ordinateur'};
+const renderTools = f => { $('toolBody').innerHTML = tools.filter(t => f === 'all' || t[2].includes(f)).map(t => `<tr><td data-l="Outil">${t[0]}</td><td data-l="Usage">${t[1]}</td><td data-l="Support">${t[2].map(x => `<span class="pill">${lab[x]}</span>`).join('')}</td><td data-l="À savoir">${t[3]}</td></tr>`).join(''); };
+renderTools('all');
+document.querySelector('.chips').addEventListener('click', e => { const f = e.target.dataset.f; if (!f) return; document.querySelectorAll('.chips button').forEach(b => b.setAttribute('aria-pressed', b === e.target)); renderTools(f); });
+
+const rules = [['Droit à l\'image','Autorisation écrite de chaque personne filmée ; pour un mineur, celle de ses parents.'],['Droits d\'auteur','Aucune musique du commerce, aucun extrait de film ou de série. Les marques paient ces droits, pas vous.'],['Marques réelles','Jamais de vraie enseigne, de vrai logo ou de vrai commerçant dans la version négative.'],['Drôle sans blesser','La satire vise un comportement, jamais une personne, un physique ou une origine.'],['Le cadre légal','Dénigrer un concurrent relève de la concurrence déloyale ; les faux avis clients sont une pratique commerciale trompeuse. La version A montre ce qui est interdit.'],['Données personnelles','Aucune donnée réelle (nom, e-mail, téléphone) visible dans l\'enregistrement de la vitrine.']];
+$('rules').innerHTML = rules.map(r => `<div class="card"><h3>${r[0]}</h3><p>${r[1]}</p></div>`).join('');
+
+const checks = ['Mon message tient en une phrase et le spectateur le comprend.','Les 3 premières secondes donnent envie de rester.','Le son est clair, sans vent ni écho.','Tout est sous-titré, sans faute d\'orthographe.','Les plans durent 2 à 4 secondes, sans temps mort.','La musique et les images sont libres de droits.','Les autorisations de droit à l\'image sont signées.','Aucune vraie marque n\'est dénigrée.','La vidéo finit par un appel à l\'action ou une chute claire.','Export en MP4 1080p, au bon format.'];
+let done = store.get('pv-check', []);
+$('checkList').innerHTML = checks.map((c,i) => `<label><input type="checkbox" id="ck-${i}" ${done.includes(i) ? 'checked' : ''}><span>${c}</span></label>`).join('');
+const upd = () => { const n = done.length; $('cnt').textContent = `${n} / ${checks.length}`; $('fill').style.width = (n / checks.length * 100) + '%'; $('cntMsg').textContent = n === checks.length ? 'Tout est validé : vous pouvez rendre.' : n === 0 ? 'Cochez au fur et à mesure.' : `Encore ${checks.length - n} point${checks.length - n > 1 ? 's' : ''} à vérifier.`; };
+$('checkList').addEventListener('change', e => { const i = +e.target.id.slice(3); done = e.target.checked ? [...new Set([...done, i])] : done.filter(x => x !== i); store.set('pv-check', done); upd(); });
+upd();
+}
+</script>
+</body>
+</html>
